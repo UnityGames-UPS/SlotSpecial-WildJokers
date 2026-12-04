@@ -39,7 +39,7 @@ Jokers' own sounds are in (§8). The big-win popup is switched off for now.
 |---|---|
 | Unity | 6000.3.24f1 |
 | Pipeline | URP, **Renderer2D** |
-| Target | WebGL, **landscape only** (Wild Jokers — Gold of Luck was portrait only) |
+| Target | WebGL, **landscape and portrait** layouts, chosen by the screen's shape (`OrientationChange`) |
 | Scene | one — `Assets/Scenes/GameScene.unity` |
 | Tweening | DOTween (no TextMeshPro module — see §10) |
 | Transport | Socket.IO via Best.SocketIO, namespace `playground` |
@@ -73,7 +73,7 @@ Assets/Scripts/
 │   ├── SpriteTextFormatter.cs   money / digit / X-value formatting for sprite fonts
 │   ├── SymbolInfoCard.cs, SymbolButtonHandler.cs   tap-a-symbol paytable card
 │   ├── SpinButtonHoldHandler.cs   hold Spin to open autoplay
-│   └── OrientationChange.cs fit + -90° turn on a tall screen (UIWrapper = BG)
+│   └── OrientationChange.cs landscape / portrait layout switch + canvas fit
 └── MD/                      these documents (gitignored)
 ```
 
@@ -555,11 +555,19 @@ until their TAKE / end.
 `miniJackpotText`) display values from `jackpot:sync`. The tier is stated in the list rather than read from the object's name, so renaming a
 button cannot change what is sent.
 
-**Every UI element exists twice, landscape and portrait.** Wild Jokers is landscape-only: the
-landscape fields are wired to the `LandScapeObj` prefab instance under `MainCanvas/BG`, and the
-portrait fields still point into `PortraitObj`, which is switched off. Every use is paired and
-null-guarded, so either half can be empty. The portrait half is unused but kept on purpose (owner)
-— don't remove it. **Trap:** a landscape
+**Every UI element exists twice, landscape and portrait.** The landscape fields are wired to the
+`LandScapeObj` prefab instance under `MainCanvas/BG`, the portrait fields into `PortraitObj`. Every
+use is paired and null-guarded, so either half can be empty — and both halves are always written, so
+a switch shows the same state.
+
+**Two layouts (2026-12-04).** `Helper/OrientationChange` picks the layout from the screen's shape:
+wider than tall → landscape; anything else → portrait (`PortraitObj` + `PortraitIMG` on, `LandScapeObj`
+off, the canvas's reference resolution and `BG` swapped to 1080 × 1920, `SlotBG` and the `Logo` moved
+and scaled by Inspector fields). Nothing rotates. A layout change snaps; a resize within one eases the
+canvas fit. **The landscape values are read off the scene at Awake, so the scene must be saved in
+landscape.** Full-screen overlays must stretch to `BG` (anchors 0–1) rather than be a fixed
+1920 × 1080, or they leave bands uncovered in portrait. Everything moved by a feature (the Ball Gale
+Pick's slide) lives inside `SlotBG`, so the layout only ever moves `SlotBG` itself. **Trap:** a landscape
 field left empty means that button simply does nothing — its sprite still swaps on press, because
 that is the Button component's own transition, not code.
 
@@ -720,8 +728,8 @@ Full detail in `ToDo.md`; this is the short list.
   lines' `winAmount` instead of reading `grandTotalWin`. Off for now (§5); fix before it comes back.
 - **The per-feature symbol ids come only from the init** (`features.<feature>.symbolId`, sent since
   2026-11-02). Don't hard-code them; a missing one logs an error and reads -1.
-- **Unused portrait UI** — `PortraitObj`, every paired call site and the portrait fields. Kept on
-  purpose (owner); a new game that needs only one orientation can drop the other half.
+- **Two UI halves** — `LandScapeObj` / `PortraitObj` and a portrait twin for every `UIManager` field.
+  Both are live since the portrait layout (2026-12-04); a new game with one orientation can drop a half.
 - **90 empty `ImageAnimation` components** on cell strips and reel icons that nothing uses.
 
 ---

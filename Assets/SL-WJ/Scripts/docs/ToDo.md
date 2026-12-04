@@ -203,13 +203,30 @@ Wild Jokers' own clips are wired (2026-11-04); the old games' clips, fields and 
       COLLECT gem, the big win. All silent until this game has clips for them.
 - `bg music`, `box icon in reel` and `j icon` are not used (owner).
 
-## UI — landscape only
+## UI — landscape and portrait
 
-- [x] **Rotate on a tall screen** (owner, 2026-11-10) — `OrientationChange` turns `UIWrapper` −90° and
-      fits the swapped screen when it is not wider than tall (from `Helper/OrientationChangeRotate.md`),
-      instantly at load, animated (0.2 s) on a resize; polls the screen every frame.
-  - [ ] **(owner)** Wire `OrientationChange.UIWrapper` → `MainCanvas/BG` (on `OC`).
-  - [ ] **Later:** a portrait/landscape switching mode, migrated from another project (owner).
+- [x] **Portrait / landscape layouts** (owner, 2026-12-04; Aladdin's Treasure's `OrientationChange`,
+      from `Helper/OCUpdate.md`) — a screen not wider than tall gets the portrait layout: `PortraitObj`
+      + `PortraitIMG` on, `LandScapeObj` off, canvas and `BG` 1080 × 1920, `SlotBG` moved/scaled
+      (default (0, −60) × 0.78), the logo moved/scaled (default: its landscape place). Nothing rotates
+      any more (replaces the 2026-11-10 −90° turn). Snaps on a layout change, eases the fit on a
+      resize; polls the screen every frame. Build verified.
+  - [ ] **(owner) Save the scene in landscape.** The landscape values are read off the scene at
+        start-up. The working scene (2026-12-04) has `BG` 1080 × 1920, `PortraitObj` and `PortraitIMG`
+        on and `SlotBG` at 0.82 — put back `BG` 1920 × 1080, both off, `SlotBG` scale 1, and set the
+        portrait numbers in the new fields instead.
+  - [ ] **(owner) Wire `OrientationChange`** (on `OC`): `uiRoot` → `MainCanvas/BG`, `landscapeObject` →
+        `LandScapeObj`, `portraitObject` → `PortraitObj`, `portraitBackground` → `PortraitIMG`,
+        `slotRoot` → `SlotBG`, `logo` → `Logo`. `CanvasScaler` keeps its wiring; the old `UIWrapper` is
+        gone.
+  - [ ] **(owner) Stretch the full-screen overlays** — `BlackFlim`, `RayCastBlocker`, `PopupObject`,
+        `SoundPanel`, `InfoPageObject`, `GuidepageObject` are a fixed 1920 × 1080 on centre anchors, so
+        in portrait they cover only a 1080-tall band: the Free Spins black fade leaves the top and
+        bottom showing, and the blocker leaves the portrait bottom bar (y −815) clickable during
+        features and popups. Anchors min (0,0) max (1,1), size (0,0): same in landscape, fills portrait.
+  - [ ] **(owner) Tune and test portrait** — `portraitSlotPosition` / `portraitSlotScale`, the logo;
+        the portrait bottom bar's wiring (`PortraitObj` was Gold of Luck's); every feature in portrait
+        (Free Spins' black fade, the Ball Gale Pick's slide, the popups); switching mid-feature.
 - [x] **Info page paytable from the server** (owner, 2026-11-12) — `UIManager.paytableTexts` (symbol id +
       text) written by `RefreshPaytableTexts` from the init's paytable as payouts at the current bet
       (multiplier × bet per line, `0.###`, full match first), again on every bet change.
@@ -221,7 +238,7 @@ Wild Jokers' own clips are wired (2026-11-04); the old games' clips, fields and 
       ones are `LandScapeObj/PotentialPayouts/Left|Right/…Button`. The four `…JackpotText` fields
       exist only as portrait, so landscape values need a small code change. **(owner) Does Wild
       Jokers have platform jackpots?**
-- The portrait half (`PortraitObj`, portrait fields) stays as it is — owner's decision.
+- The portrait half (`PortraitObj`, portrait fields) is live again — the portrait layout uses it.
 
 ## Cleanup
 
