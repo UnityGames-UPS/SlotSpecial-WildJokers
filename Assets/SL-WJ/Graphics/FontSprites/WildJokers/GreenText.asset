@@ -40,6 +40,11 @@ MonoBehaviour:
   m_SpriteCharacterTable:
   - m_ElementType: 2
     m_Unicode: 65534
+    m_GlyphIndex: 9
+    m_Scale: 1
+    m_Name: GreenText_9
+  - m_ElementType: 2
+    m_Unicode: 65534
     m_GlyphIndex: 0
     m_Scale: 1
     m_Name: GreenText_0
@@ -83,11 +88,6 @@ MonoBehaviour:
     m_GlyphIndex: 8
     m_Scale: 1
     m_Name: GreenText_8
-  - m_ElementType: 2
-    m_Unicode: 65534
-    m_GlyphIndex: 9
-    m_Scale: 1
-    m_Name: GreenText_9
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 10
